@@ -27,6 +27,9 @@ def signup(request):
             Profile.objects.create(user=user, mail=form.cleaned_data["mail"])
             activation_url = reverse("users:activate_user", args=[user.id])
             full_url = f"http://127.0.0.1:8000{activation_url}"
+            print()
+            print(user.username)
+            print()
             send_mail(
                 "Активируйте ваш аккаунт",
                 f"Перейдите по ссылке для активации: {full_url}",
