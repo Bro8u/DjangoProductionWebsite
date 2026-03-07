@@ -1,5 +1,7 @@
+from django.core.cache import cache
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
+
 
 import catalog.models
 
@@ -7,10 +9,20 @@ __all__ = ["item_list", "item_detail", "converter_and_reqular_expression"]
 
 
 def item_list(request):
-    template = "catalog/item_list.html"
-    items = catalog.models.Item.objects.published()
-    context = {"items": items}
-    return render(request, template, context)
+    ey = "catalog:item_list:v1"
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+
+    qs = (
+        Item.objects.published()
+        .on_main()
+        .prefetch_images()
+    )
+
+    response = render(request, "catalog/item_list.html", {"items": qs})
+    cache.set(key, response, timeout=60)
+    return response
 
 
 def item_detail(request, item_id):
