@@ -26,6 +26,13 @@ FEEDBACK_SENDER = os.getenv("DJANGO_MAIL", "your-email@example.com")
 
 DEFAULT_USER_IS_ACTIVE = os.getenv("DJANGO_DEFAULT_USER_IS_ACTIVE", "False")
 
+CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://redis:6379/0")
+CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://redis:6379/2")
+
+CELERY_TASK_ALWAYS_EAGER = False
+CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_TIME_LIMIT = 30
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",

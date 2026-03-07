@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 import django.urls.exceptions
 from django.utils.timezone import now, timedelta
+from users.tasks import send_activation_email
 
 from users.forms import CustomUserForm, ProfileForm, UserForm
 from users.models import Profile
@@ -27,15 +28,10 @@ def signup(request):
             Profile.objects.create(user=user, mail=form.cleaned_data["mail"])
             activation_url = reverse("users:activate_user", args=[user.id])
             full_url = f"http://127.0.0.1:8000{activation_url}"
-            print()
-            print(user.username)
-            print()
-            send_mail(
-                "Активируйте ваш аккаунт",
-                f"Перейдите по ссылке для активации: {full_url}",
-                django.conf.settings.FEEDBACK_SENDER,
-                [form.cleaned_data["mail"]],
-                fail_silently=False,
+            send_activation_email.delay(
+                to_email=form.cleaned_data["mail"],
+                activation_url=full_url,
+                username=user.username,
             )
             return redirect(
                 django.urls.reverse("homepage:homepage"),
